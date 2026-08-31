@@ -25,14 +25,13 @@ class SparqlReader(APIReaderBase):
         self.query_results = None
 
     def __enter__(self):
-        self.query_results = sparql_wikidata(self.query, endpoint=self.endpoint)['bindings']
+        self.query_results = sparql_wikidata(self.query, endpoint=self.endpoint).get('bindings')
         return self
 
     def __exit__(self, *args, **kwargs):
         return None
 
     def __iter__(self):
-        if self.query_results is None:
             raise ValueError('Query results have not been fetched.')
         while self.query_results:
             batch = self.query_results[:self.batch_size]
@@ -44,4 +43,3 @@ class SparqlReader(APIReaderBase):
             # Fetch item contents
             for item in self.fetch_items(qids_without_none):
                 yield item
-
